@@ -149,10 +149,10 @@ The wizard will:
 
 ### Rate Limits & Live Quota Counter
 
-The plugin reads SAIA rate-limit headers (`x-ratelimit-remaining-*`, also in LiteLLM's `llm_provider-` form) from SAIA responses and displays live quota remaining in the OpenCode TUI prompt footer (`prompt.footer.status`) and sidebar (`sidebar.content`):
+The plugin reads SAIA rate-limit headers (`x-ratelimit-remaining-requests-*` and the older `x-ratelimit-remaining-*`, also in LiteLLM's `llm_provider-` form) from SAIA responses and displays live quota remaining in the OpenCode TUI prompt footer (`prompt.footer.status`) and sidebar (`sidebar.content`):
 
 ```text
-27/m · 117/h · 519/d · 2.5k/mo
+382/h · 778/d
 ```
 
 ### Transport Selection
@@ -257,7 +257,7 @@ If you run a LiteLLM proxy already configured with your SAIA API key and routing
 #### Why use this plugin with LiteLLM?
 
 While OpenCode can connect to LiteLLM directly as a generic OpenAI-compatible provider, using this plugin provides additional SAIA-specific features:
-- **Live TUI Quota Counter**: Reads forwarded `x-ratelimit-remaining-*` and `llm_provider-x-ratelimit-remaining-*` headers to display live remaining quota (`27/m · 117/h · 519/d · 2.5k/mo`) in OpenCode's prompt line.
+- **Live TUI Quota Counter**: Reads forwarded `x-ratelimit-remaining-*` and `llm_provider-x-ratelimit-remaining-*` headers to display live remaining quota (`382/h · 778/d`) in OpenCode's prompt line.
 - **SAIA Qwen System-Message Normalization**: Automatically merges multi-part system prompts into a single message as required by SAIA's Qwen backends to prevent `400 Bad Request` errors.
 - **Dynamic Model Discovery & Capability Flags**: Queries `/v1/models` from your proxy and automatically flags reasoning (`thought`) and vision/attachment capabilities in OpenCode.
 - **In-Memory Key Loading**: Supports retrieving proxy API keys dynamically from macOS Keychain, 1Password (`op`), or Bitwarden via `apiKeyCommand`.
@@ -349,9 +349,11 @@ The API does not report context or output limits; configure those locally when n
 
 ## Rate Limits
 
-SAIA enforces the following rate limits (shared across all models):
+SAIA reported the following request limits on each endpoint in December 2026 (shared across all models):
 
-- **30 requests/min** · **200/hour** · **1,000/day** · **3,000/month**
+- **10 per 10 seconds** · **400/hour** · **800/day**
+
+SAIA no longer reports a per-minute or monthly limit. The counter shows only the windows SAIA reports.
 
 When limits are exhausted, the API returns 429 errors. Check remaining quota at the [SAIA dashboard](https://chat-ai.academiccloud.de).
 

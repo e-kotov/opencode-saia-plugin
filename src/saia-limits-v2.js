@@ -2,9 +2,12 @@
 // and the standalone variant (limits-server.js) used where SAIA is configured
 // without this plugin, as on GWDG.
 //
-// SAIA reports what is left of each window in response headers
-// (`x-ratelimit-remaining-{minute,hour,day,month}`, `ratelimit-reset`); LiteLLM
-// forwards them with an `llm_provider-` prefix. OpenCode 2 hands each native
+// SAIA reports what is left of each window in response headers. Since November
+// 2026 they are `x-ratelimit-remaining-requests-{10s,hour,day}`; before that,
+// `x-ratelimit-remaining-{minute,hour,day,month}` and `ratelimit-reset`. Both
+// forms are read, and a window SAIA does not report stays null and hidden. The
+// 10-second window is ignored: it has refilled by the time anyone reads it.
+// LiteLLM forwards the headers with an `llm_provider-` prefix. OpenCode 2 hands each native
 // provider response to `session.hook("http.response")` with its session, so
 // the hook is scoped to the SAIA provider — whatever endpoint it is configured
 // with, a gateway included — and reads headers only.
@@ -26,14 +29,21 @@ function quotaHeader(headers, name) {
   return headers[name] ?? headers[`llm_provider-${name}`] ?? null
 }
 
+function remainingIn(headers, window) {
+  return (
+    quotaHeader(headers, `x-ratelimit-remaining-requests-${window}`) ??
+    quotaHeader(headers, `x-ratelimit-remaining-${window}`)
+  )
+}
+
 /** The OpenCode 1 `saiaLimits` shape: window → remaining (header text), or undefined. */
 export function limitsFromHeaders(headers, now = new Date()) {
   const h = headers ?? {}
   const limits = {
-    minute: quotaHeader(h, "x-ratelimit-remaining-minute"),
-    hour: quotaHeader(h, "x-ratelimit-remaining-hour"),
-    day: quotaHeader(h, "x-ratelimit-remaining-day"),
-    month: quotaHeader(h, "x-ratelimit-remaining-month"),
+    minute: remainingIn(h, "minute"),
+    hour: remainingIn(h, "hour"),
+    day: remainingIn(h, "day"),
+    month: remainingIn(h, "month"),
     resetSec: quotaHeader(h, "ratelimit-reset"),
   }
   if (Object.values(limits).every((value) => value === null)) return undefined

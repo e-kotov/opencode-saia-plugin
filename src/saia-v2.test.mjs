@@ -7,6 +7,7 @@ import test from "node:test"
 import plugin, { createSaiaPlugin } from "./server.js"
 import limitsPlugin from "./limits-server.js"
 import { limitsFromHeaders } from "./saia-limits-v2.js"
+import { displayLimits } from "./saia-limits-logic.ts"
 import { normalizeSaiaQwenSystemParts } from "./saia-system-messages.js"
 import { fakeServerContext, responseEvent, settle } from "./fake-context.test-helper.mjs"
 
@@ -236,6 +237,18 @@ test("rate limits are read from direct and LiteLLM-prefixed headers", () => {
     ),
     { minute: "9", hour: null, day: "128", month: null, resetSec: "42", updatedAt: "2026-10-17T00:00:00.000Z" },
   )
+})
+
+test("SAIA's request-scoped headers show the hour and the day, with no month or minute", () => {
+  // Captured through LiteLLM on 2026-12-22; the widget was blank on these.
+  const limits = limitsFromHeaders({
+    "llm_provider-x-ratelimit-remaining-requests-10s": "8",
+    "llm_provider-x-ratelimit-remaining-requests-hour": "382",
+    "llm_provider-x-ratelimit-reset-requests-hour": "4119",
+    "llm_provider-x-ratelimit-remaining-requests-day": "778",
+  })
+  assert.equal(displayLimits(limits), "382/h · 778/d")
+  assert.equal(displayLimits(limitsFromHeaders({ "x-ratelimit-remaining-requests-day": "0" })), "0/d")
 })
 
 test("the limits observer records sessions and subagents, and survives a restart", async () => {

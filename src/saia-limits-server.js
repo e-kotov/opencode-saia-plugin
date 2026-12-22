@@ -47,12 +47,19 @@ function quotaHeader(response, name) {
   return response.headers.get(name) ?? response.headers.get(`llm_provider-${name}`)
 }
 
+function remainingIn(response, window) {
+  return (
+    quotaHeader(response, `x-ratelimit-remaining-requests-${window}`) ??
+    quotaHeader(response, `x-ratelimit-remaining-${window}`)
+  )
+}
+
 function limitsFrom(response) {
   const limits = {
-    minute: quotaHeader(response, "x-ratelimit-remaining-minute"),
-    hour: quotaHeader(response, "x-ratelimit-remaining-hour"),
-    day: quotaHeader(response, "x-ratelimit-remaining-day"),
-    month: quotaHeader(response, "x-ratelimit-remaining-month"),
+    minute: remainingIn(response, "minute"),
+    hour: remainingIn(response, "hour"),
+    day: remainingIn(response, "day"),
+    month: remainingIn(response, "month"),
     resetSec: quotaHeader(response, "ratelimit-reset"),
   }
 

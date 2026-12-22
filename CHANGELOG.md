@@ -2,6 +2,14 @@
 
 This file records user-facing changes for each tagged release.
 
+## Unreleased
+
+### Fixed
+
+- The live quota counter works again. SAIA renamed its rate-limit headers to
+  `x-ratelimit-remaining-requests-*`, which left the counter blank. It now shows
+  the hour and the day; SAIA no longer reports a minute or monthly limit.
+
 ## v0.4.1
 
 Released 2026-11-03.

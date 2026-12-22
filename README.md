@@ -349,7 +349,7 @@ The API does not report context or output limits; configure those locally when n
 
 ## Rate Limits
 
-SAIA reported the following request limits on each endpoint in December 2026 (shared across all models):
+SAIA reported the following request limits in December 2026. They are per account: all models and both SAIA endpoints draw on the same counter.
 
 - **10 per 10 seconds** · **400/hour** · **800/day**
 

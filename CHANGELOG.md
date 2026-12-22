@@ -2,6 +2,15 @@
 
 This file records user-facing changes for each tagged release.
 
+## v0.4.3
+
+Released 2026-12-22.
+
+### Fixed
+
+- The README says that both SAIA endpoints share one request quota. v0.4.2 wrongly
+  described the limits as separate for each endpoint.
+
 ## v0.4.2
 
 Released 2026-12-22.

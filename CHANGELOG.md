@@ -2,13 +2,24 @@
 
 This file records user-facing changes for each tagged release.
 
-## Unreleased
+## v0.4.2
+
+Released 2026-12-22.
 
 ### Fixed
 
 - The live quota counter works again. SAIA renamed its rate-limit headers to
   `x-ratelimit-remaining-requests-*`, which left the counter blank. It now shows
   the hour and the day; SAIA no longer reports a minute or monthly limit.
+- The README lists SAIA's current limits: 10 requests per 10 seconds, 400 per
+  hour and 800 per day on each endpoint.
+
+### Compatibility and limits
+
+- OpenCode 2 only. Checked with OpenCode 2.6.6 on macOS against the live SAIA
+  API on 2026-12-22, both directly and through a LiteLLM gateway.
+- The bundled catalogue already covers all 14 models SAIA advertises on that date.
+- Older header names are still read, so gateways that forward them keep working.
 
 ## v0.4.1
 
